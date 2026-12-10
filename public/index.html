@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1530">
+<title>Ev Gündemi</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:dark;--bg:#0b1530;--glass:rgba(11,21,48,.55);--line:rgba(255,255,255,.16);--txt:#fff;--mut:#c3cbe6;
+  --y:#f5c518;--n:#1f3f99;--g:#2ecc71;--r:#ff6b6b;--top:env(safe-area-inset-top);--bot:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+html,body{margin:0;min-height:100%;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+body.lock{overflow:hidden}
+#bg{position:fixed;inset:-40px;z-index:-1;background:var(--bg) center/cover no-repeat;filter:blur(4px) brightness(.45);opacity:0;transition:opacity 1s}
+#bg.ready{opacity:1}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:calc(var(--top) + 18px) 18px calc(var(--bot) + 110px)}
+header{display:flex;align-items:flex-start;gap:10px}
+header h1{flex:1;margin:0;font-size:30px;letter-spacing:-.5px}
+header h1 small{display:block;font-size:13px;font-weight:500;color:var(--mut);letter-spacing:0}
+#greet{margin:4px 0 0;font-size:16px;color:var(--y);font-weight:600;letter-spacing:0;animation:fade .8s both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ibtn{min-width:44px;height:44px;border-radius:14px;display:grid;grid-auto-flow:column;align-items:center;justify-content:center;font-size:18px;padding:0 12px;transition:transform .15s}
+.ibtn:active{transform:scale(.92)}
+.ibtn.on{background:var(--y);border-color:var(--y)}
+.badge{font-size:13px;font-weight:700;margin-left:6px;background:var(--r);border-radius:99px;padding:1px 7px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--mut);margin:22px 0 10px}
+/* Misafir şeridi */
+.guestbar{display:block;width:100%;text-align:left;margin:16px 0 0;padding:12px 14px;border-radius:18px;font-size:14px;line-height:1.5;border-left:4px solid var(--y)}
+.guestbar b{color:var(--y)}
+/* Evde yemek */
+.food{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:12px 0 4px;padding:16px;border-radius:22px;transition:background .4s,transform .15s}
+.food:active{transform:scale(.98)}
+.food .emo{font-size:34px;transition:transform .5s cubic-bezier(.3,1.8,.5,1)}
+.food>span:nth-child(2){flex:1}.food b{display:block;font-size:17px}.food small{color:var(--mut);font-size:12px}
+.food i{width:50px;height:30px;border-radius:99px;background:#ffffff33;position:relative;transition:background .3s}
+.food i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .3s}
+.food.on{background:var(--g);border-color:var(--g)}
+.food.on small{color:#eafff2}.food.on .emo{transform:rotate(-12deg) scale(1.15)}
+.food.on i{background:#ffffff66}.food.on i::after{transform:translateX(20px)}
+/* Önemli: yatay kayan panel */
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:4px 18px 10px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip .card{flex:0 0 78%;margin:0;scroll-snap-align:start;background:var(--y);border:0;color:#0b1530}
+.strip .card .chip{background:#0b153022;color:#0b1530}
+.strip .tick{border-color:#0b153066}
+/* Planlar / Alınacaklar */
+.seg{display:flex;gap:4px;padding:4px;border-radius:16px;margin:22px 0 6px}
+.seg button{flex:1;padding:11px 4px;border-radius:12px;font-weight:600;font-size:15px;color:var(--mut);transition:background .25s,color .25s}
+.seg button.on{background:var(--y);color:#0b1530}
+.day{font-size:15px;margin:20px 0 8px;display:flex;align-items:center;gap:8px;text-shadow:0 1px 6px #0008}
+.day::after{content:"";flex:1;height:1px;background:var(--line)}
+.card{display:flex;align-items:flex-start;gap:12px;border-radius:20px;padding:14px;margin:10px 0}
+.card.star{border-left:4px solid var(--y)}
+.card.done{opacity:.5}.card.done b{text-decoration:line-through}
+.card .body{flex:1;min-width:0}
+.card b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12px;padding:4px 9px;border-radius:99px;background:#ffffff1c;color:var(--mut);text-decoration:none;white-space:nowrap}
+.chip.time{background:var(--n);color:#fff;font-weight:600}
+.chip.p0{background:#f5c51833;color:#ffe680}.chip.p1{background:#4d7cff40;color:#c9d8ff}
+.tick{flex:0 0 28px;height:28px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;font-size:14px;font-weight:800;margin-top:1px;transition:transform .2s,background .2s}
+.done .tick{background:var(--g);border-color:var(--g);color:#fff}
+.tick:active{transform:scale(.8)}
+.del{font-size:16px;opacity:.6;padding:2px 4px}
+.empty{color:var(--mut);text-align:center;padding:24px 0}
+.first .card{animation:rise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+/* Sabit butonlar: sayfa kaysa da yerinde */
+#fab{position:fixed;right:20px;bottom:calc(var(--bot) + 22px);width:64px;height:64px;border-radius:50%;z-index:45;font-size:36px;font-weight:300;color:#0b1530;
+  background:var(--y);box-shadow:0 10px 28px #0009;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+#fab:active{transform:scale(.9)}
+body.adding #fab{transform:rotate(135deg) scale(0)}
+#guestTab{position:fixed;left:0;top:50%;z-index:35;transform:translateY(-50%);writing-mode:vertical-rl;padding:16px 9px;border-radius:0 14px 14px 0;
+  background:var(--y);color:#0b1530;font-weight:700;font-size:14px;letter-spacing:.5px;box-shadow:0 6px 20px #0008;transition:padding .2s}
+#guestTab:active{padding-left:14px}
+/* Tam ekran paneller */
+.sheet{position:fixed;inset:0;z-index:40;overflow-y:auto;-webkit-overflow-scrolling:touch;visibility:hidden;background:rgba(11,21,48,.82);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  padding:calc(var(--top) + 14px) 18px calc(var(--bot) + 110px);transition:transform .45s cubic-bezier(.2,.9,.2,1),visibility 0s .45s}
+.sheet.open{visibility:visible;transform:none!important;transition:transform .45s cubic-bezier(.2,.9,.2,1)}
+#addSheet{transform:translateY(100%);z-index:50}
+#undated{transform:translateX(100%)}
+#guests{transform:translateX(-100%)}
+.sheet-head{display:flex;align-items:center;gap:12px;margin:0 auto 12px;max-width:560px}
+.sheet-head h1{margin:0;font-size:24px}
+.sheet .inner{max-width:560px;margin:0 auto}
+/* Form */
+.field{display:block;width:100%;padding:15px;border-radius:16px;border:1px solid var(--line);background:#ffffff12;font-size:16px;margin:8px 0;outline:none;transition:border-color .2s}
+.field:focus{border-color:var(--y)}
+#title.field,#gname.field{font-size:20px;font-weight:600}
+.row2{display:flex;gap:8px}.row2>*{flex:1;min-width:0}
+.kinds{display:flex;gap:8px;margin:8px 0}
+.kinds label{flex:1}
+.kinds input,.switch input{position:absolute;opacity:0;pointer-events:none}
+.kinds span{display:block;text-align:center;padding:12px 4px;border-radius:14px;background:#ffffff12;border:1px solid var(--line);font-size:14px;transition:all .2s}
+.kinds input:checked+span{background:var(--y);color:#0b1530;border-color:var(--y);font-weight:700}
+.kinds input:focus-visible+span,.switch input:focus-visible+span{outline:2px solid var(--y)}
+.lbl{font-size:13px;color:var(--mut);margin:14px 4px 0;display:block}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:15px;border-radius:16px;background:#ffffff12;border:1px solid var(--line);margin:8px 0}
+.switch span{width:50px;height:30px;border-radius:99px;background:#ffffff33;position:relative;transition:background .25s}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .25s}
+.switch input:checked+span{background:var(--y)}
+.switch input:checked+span::after{transform:translateX(20px)}
+.go{width:100%;padding:17px;border-radius:18px;font-size:17px;font-weight:700;color:#0b1530;margin-top:18px;background:var(--y)}
+.go:disabled{opacity:.5}
+#login{max-width:400px;margin:18vh auto 0;padding:24px;border-radius:26px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="first">
+<div id="bg"></div>
+<div class="wrap">
+  <form id="login" class="glass" hidden>
+    <h1 style="margin-top:0">Ev Gündemi 🏠</h1>
+    <input class="field" id="email" type="email" placeholder="E-posta" autocomplete="username" required>
+    <input class="field" id="pass" type="password" placeholder="Şifre" autocomplete="current-password" required>
+    <button class="go">Giriş yap</button>
+  </form>
+
+  <main id="app" hidden>
+    <header>
+      <h1><small id="today"></small>Ev Gündemi<p id="greet"></p></h1>
+      <button class="ibtn glass" id="push" aria-label="Bildirimleri aç">🔔</button>
+      <button class="ibtn glass" id="undatedBtn" aria-label="Zamansız işler">📋<span class="badge" id="undatedCount">0</span></button>
+    </header>
+    <button id="guestBar" class="guestbar glass" hidden></button>
+    <button id="food" class="food glass" aria-pressed="false"><span class="emo">🍽️</span><span><b id="foodTxt">Evde yemek yok</b><small id="foodWho"></small></span><i></i></button>
+    <section id="importantWrap" hidden>
+      <h2>⭐ Önemli</h2>
+      <div class="strip" id="important"></div>
+    </section>
+    <div class="seg glass" role="tablist">
+      <button id="tabPlans" class="on" role="tab" aria-selected="true">🗓 Planlar</button>
+      <button id="tabShop" role="tab" aria-selected="false">🛒 Alınacaklar <span id="shopCount"></span></button>
+    </div>
+    <div id="timeline"></div>
+    <div id="shopping" hidden></div>
+  </main>
+</div>
+
+<section class="sheet" id="undated" aria-label="Zamansız işler">
+  <div class="sheet-head"><button class="ibtn glass" data-close="undated" aria-label="Kapat">✕</button><h1>Zamansız işler</h1></div>
+  <div class="inner" id="undatedList"></div>
+</section>
+
+<section class="sheet" id="guests" aria-label="Misafirler">
+  <div class="sheet-head"><button class="ibtn glass" data-close="guests" aria-label="Kapat">✕</button><h1>👋 Misafirler</h1></div>
+  <div class="inner">
+    <div id="guestList"></div>
+    <h2>Yeni misafir</h2>
+    <form id="addGuest">
+      <input class="field" id="gname" placeholder="Kim geliyor?" required>
+      <div class="kinds" id="hosts" role="radiogroup" aria-label="Kimin misafiri"></div>
+      <label class="lbl" for="garr">Geliş</label>
+      <input class="field" id="garr" type="datetime-local" required>
+      <label class="lbl" for="glea">Gidiş (isteğe bağlı)</label>
+      <input class="field" id="glea" type="datetime-local">
+      <button class="go">Misafiri ekle</button>
+    </form>
+  </div>
+</section>
+
+<section class="sheet" id="addSheet" aria-label="Yeni madde">
+  <div class="sheet-head"><button class="ibtn glass" data-close="addSheet" aria-label="Kapat">✕</button><h1>Yeni madde</h1></div>
+  <form class="inner" id="add">
+    <input class="field" id="title" placeholder="Ne var?" required>
+    <div class="kinds" role="radiogroup" aria-label="Tür">
+      <label><input type="radio" name="kind" value="meeting" checked><span>🤝 Buluşma</span></label>
+      <label><input type="radio" name="kind" value="shopping"><span>🛒 Alınacak</span></label>
+      <label><input type="radio" name="kind" value="task"><span>🧹 Görev</span></label>
+    </div>
+    <label class="lbl">Tarih ve saat isteğe bağlı. Tarih yoksa zamansız listeye gider; saat yoksa tüm gün sayılır.</label>
+    <div class="row2">
+      <input class="field" id="date" type="date" aria-label="Tarih">
+      <input class="field" id="time" type="time" aria-label="Saat">
+    </div>
+    <label class="switch">⭐ Önemli (üstte göster)<input type="checkbox" id="star"><span></span></label>
+    <label class="switch">🔁 Her ay tekrarla<input type="checkbox" id="monthly"><span></span></label>
+    <input class="field" id="link" type="url" placeholder="🔗 Link (isteğe bağlı)">
+    <label class="lbl" for="file">📎 Dosya (isteğe bağlı)</label>
+    <input class="field" id="file" type="file">
+    <button class="go">Ekle</button>
+  </form>
+</section>
+
+<button id="guestTab" hidden aria-label="Misafirler">👋 Misafir</button>
+<button id="fab" hidden aria-label="Yeni madde ekle">+</button>
+<script type="module" src="app.js"></script>
+</body>
+</html>
